@@ -1,0 +1,119 @@
+<group name="cowrie,honeypot,">
+
+  <rule id="100200" level="6">
+    <decoded_as>json</decoded_as>
+    <field name="eventid">cowrie.session.connect</field>
+    <description>Cowrie Honeypot: New SSH connection from $(src_ip)</description>
+    <group>honeypot,connection,</group>
+  </rule>
+
+  <rule id="100201" level="8">
+    <decoded_as>json</decoded_as>
+    <field name="eventid">cowrie.login.success</field>
+    <description>Cowrie Honeypot: Successful login [$(username)/$(password)] from $(src_ip)</description>
+    <group>honeypot,authentication_success,</group>
+  </rule>
+
+  <rule id="100202" level="6">
+    <decoded_as>json</decoded_as>
+    <field name="eventid">cowrie.login.failed</field>
+    <description>Cowrie Honeypot: Failed login attempt from $(src_ip)</description>
+    <group>honeypot,authentication_failed,</group>
+  </rule>
+
+  <rule id="100203" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="eventid">cowrie.command.input</field>
+    <description>Cowrie Honeypot: Command executed: $(input)</description>
+    <group>honeypot,command,</group>
+  </rule>
+
+  <rule id="100204" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="eventid">cowrie.session.file_download</field>
+    <description>Cowrie Honeypot: File download attempt from $(src_ip)</description>
+    <group>honeypot,malware,</group>
+  </rule>
+
+  <rule id="100205" level="12">
+    <decoded_as>json</decoded_as>
+    <field name="eventid">cowrie.session.file_upload</field>
+    <description>Cowrie Honeypot: Attacker uploaded a file (possible malware) from $(src_ip)</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+    <group>honeypot,malware,</group>
+  </rule>
+
+  <rule id="100206" level="4">
+    <decoded_as>json</decoded_as>
+    <field name="eventid">cowrie.client.version</field>
+    <description>Cowrie Honeypot: Client fingerprint detected from $(src_ip)</description>
+    <group>honeypot,recon,</group>
+  </rule>
+
+  <rule id="100207" level="12" frequency="5" timeframe="60">
+    <if_matched_sid>100202</if_matched_sid>
+    <description>Cowrie Honeypot: Brute force attack detected - 5+ failed logins in 60s from $(src_ip)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>honeypot,brute_force,</group>
+  </rule>
+
+  <rule id="100208" level="12">
+    <if_sid>100203</if_sid>
+    <field name="input" type="pcre2">(wget|curl)\s+http</field>
+    <description>Cowrie Honeypot: Active malware download attempt via wget/curl from $(src_ip)</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+    <group>honeypot,malware,</group>
+  </rule>
+
+  <rule id="100209" level="10">
+    <if_sid>100203</if_sid>
+    <field name="input" type="pcre2">chmod\s+\+x</field>
+    <description>Cowrie Honeypot: Attacker preparing binary execution (chmod +x) from $(src_ip)</description>
+    <mitre>
+      <id>T1222</id>
+    </mitre>
+    <group>honeypot,execution,</group>
+  </rule>
+
+  <rule id="100210" level="7">
+    <decoded_as>json</decoded_as>
+    <field name="eventid">cowrie.session.closed</field>
+    <field name="duration_ms" type="pcre2">^\d{5,}$</field>
+    <description>Cowrie Honeypot: Long interactive session from $(src_ip) - possible manual attacker</description>
+    <group>honeypot,interactive,</group>
+  </rule>
+
+  <rule id="100211" level="13">
+    <if_sid>100203</if_sid>
+    <field name="input" type="pcre2">chattr\s+-ia|lockr\s+-ia</field>
+    <description>Cowrie Honeypot: Known botnet SSH-lock pattern (chattr/lockr) detected from $(src_ip) - confirmed malware</description>
+    <mitre>
+      <id>T1098.004</id>
+    </mitre>
+    <group>honeypot,botnet,persistence,</group>
+  </rule>
+
+  <rule id="100212" level="13">
+    <if_sid>100203</if_sid>
+    <field name="input" type="pcre2">authorized_keys</field>
+    <description>Cowrie Honeypot: Attacker planting SSH key for persistence from $(src_ip)</description>
+    <mitre>
+      <id>T1098.004</id>
+    </mitre>
+    <group>honeypot,botnet,persistence,</group>
+  </rule>
+
+  <rule id="100213" level="3" frequency="20" timeframe="60">
+    <if_matched_sid>100203</if_matched_sid>
+    <field name="input" type="pcre2">^uname</field>
+    <description>Cowrie Honeypot: Automated recon scanner (mass uname fingerprinting) from $(src_ip)</description>
+    <group>honeypot,recon,automated,</group>
+  </rule>
+
+</group>

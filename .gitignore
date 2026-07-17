@@ -1,0 +1,21 @@
+# Environment and secrets
+.env
+scripts/.env
+*.pem
+*.key
+*.pub
+known_hosts
+*secret*
+*password*
+*token*
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+.venv/
+venv/
